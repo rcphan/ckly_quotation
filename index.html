@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TSD7GJ78"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkulator penawaran harga</title>
+<meta name="claude:search" content="Kalkulator penawaran harga sederhana berbahasa Indonesia. Masukkan daftar item dengan qty dan harga dasar dalam Rupiah, tambahkan subitem, tandai per baris apakah harga sudah termasuk PPN, tempel harga atau beberapa baris dari Excel, pilih margin 0–25% per tagihan atau per item, lalu lihat harga jual, PPN dan total beserta terbilang. Daftar putih bersih dengan aksen merah, mirip price list atau quotation builder.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ede9);--mut:light-dark(#5d5752,#b3a9a2);--line:light-dark(#dcd6d1,#3a2f2a);--card:light-dark(#fff,#1c1513);--acc:#ff4a1c;--soft:light-dark(#fff1ec,#2a1610)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+input,button{font:inherit;font-size:16px;color:inherit}
+input{min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);width:100%}
+input:focus{border-color:var(--acc);outline:none}
+button{cursor:pointer;min-height:44px;border-radius:8px;padding:0 14px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg);padding:20px max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(28px,4.5vw,44px)}
+header button{background:transparent;border-color:var(--bg);color:var(--bg)}
+header .pri{background:var(--acc);border-color:var(--acc);color:#fff}
+header div{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<header>
+  <h1>Kalkulator penawaran</h1>
+  <div><button type="button" class="pri" id="copy">Salin teks</button><button type="button" id="reset">Contoh</button><button type="button" id="clear">Kosongkan</button></div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 120px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 330px;align-items:start}aside{position:sticky;top:16px}}
+.note{font-size:13px;color:var(--mut);margin:0 0 10px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.top .note{margin:0}
+.head,.it{display:grid;grid-template-columns:5em minmax(0,1fr) 11em 52px 44px 44px;gap:8px;align-items:center}
+.head{font-size:13px;color:var(--mut);padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.head .r{text-align:end}
+.it{padding:8px 0;border-bottom:1px solid var(--line)}
+.it .nm{font-weight:600}
+.it.sub{margin-left:24px;padding-left:10px;border-left:3px solid var(--acc);border-bottom-style:dashed;grid-template-columns:4.2em minmax(0,1fr) 11em 52px 44px 44px}
+.it.sub .nm{font-weight:400}
+.it .o{grid-column:2/-1;margin:0;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.mi{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink)}
+.mi input{width:4.4em;min-height:36px;padding:0 6px;text-align:end}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.it .o b{color:var(--acc);font-size:15px}
+.ic{width:44px;padding:0;font-size:22px;line-height:1}
+.ic.plus{color:var(--acc);border-color:var(--acc)}
+.ic.x{color:var(--mut);border-color:transparent;background:transparent}
+.tg{width:52px;padding:0;font-size:12px;font-weight:700;color:var(--mut);line-height:1.1}
+.tg[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.head .c{text-align:center}
+.rp{position:relative}.rp i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:15px}
+.rp input{padding-left:34px}
+.num{text-align:end;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  .head,.it{grid-template-columns:2.6em minmax(0,1fr) 6.4em 40px 34px 24px;gap:5px}
+  .it.sub{margin-left:6px;padding-left:5px;grid-template-columns:2.3em minmax(0,1fr) 6.4em 40px 34px 24px}
+  .ic{width:34px}.ic.x{width:24px}.tg{width:40px;font-size:11px}.head .r b{display:none}
+  .it input{padding:0 7px}.rp i{display:none}.rp input{padding-left:7px}
+}
+</style>
+<main>
+<section aria-label="Daftar item">
+  <div class="top"><button type="button" class="pri" id="addItem">+ Item baru</button><p class="note" id="sample">Contoh isi — ganti dengan item Anda.</p></div>
+  <div class="head" aria-hidden="true"><span>Qty</span><span>Item / deskripsi</span><span class="r">Harga<b> dasar</b> (Rp)</span><span class="c">PPN</span><span></span><span></span></div>
+  <div id="list"></div>
+</section>
+
+<style>
+aside{display:grid;gap:16px}
+.box{background:var(--soft);border-radius:12px;padding:18px;display:grid;gap:12px}
+.box h2{font-size:22px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px}
+.chk input{width:22px;height:22px;min-height:0;margin-top:1px;accent-color:var(--acc);flex:none}
+.chk small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chips button{padding:0}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.lbl{font-size:14px;font-weight:600;display:grid;gap:4px}
+.tot div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:15px}
+.tot div span:first-child{color:var(--mut)}
+.tot .in{font-size:13px}
+.tot .grand{border:0;background:var(--acc);color:#fff;padding:12px;border-radius:8px;margin-top:6px;font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-size:26px}
+.tot .grand span:first-child{color:#fff}
+#words{font-style:italic;font-size:14px;margin:0}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details .lbl{margin-top:8px}
+#msg{margin:0;font-size:14px;color:var(--acc);min-height:1.4em}
+</style>
+<aside>
+  <div class="box">
+    <h2>Harga jual</h2>
+    <label class="chk" for="strip"><input type="checkbox" id="strip"><span>Semua harga termasuk PPN<small>Mengatur semua baris dan baris baru. Tiap baris bisa diubah lewat tombol incl/excl. PPN dikeluarkan: harga ÷ (1 + tarif).</small></span></label>
+    <label class="lbl" for="sr">Tarif PPN di harga dasar (%)<input id="sr" class="num" inputmode="decimal"></label>
+    <div class="lbl">Margin dihitung
+      <div class="seg"><button type="button" id="mmB" data-mm="bill">Per tagihan</button><button type="button" id="mmI" data-mm="item">Per item</button></div>
+    </div>
+    <div class="lbl"><span id="mlab">Margin</span>
+      <div class="chips" id="chips"></div>
+    </div>
+    <label class="lbl" for="m">Margin lain (%)<input id="m" class="num" inputmode="decimal"></label>
+    <label class="chk" for="ppn"><input type="checkbox" id="ppn"><span>Tambahkan PPN ke harga jual<small>12% × DPP 11/12, efektif 11%.</small></span></label>
+  </div>
+  <div class="box">
+    <h2>Total</h2>
+    <div class="tot" id="tot"></div>
+    <p id="words"></p>
+    <p id="msg" role="status"></p>
+  </div>
+  <details class="box">
+    <summary>Info penawaran (opsional, untuk teks salinan)</summary>
+    <label class="lbl" for="to">Kepada<input id="to"></label>
+    <label class="lbl" for="subj">Perihal<input id="subj"></label>
+    <label class="lbl" for="no">Nomor<input id="no"></label>
+  </details>
+</aside>
+</main>
+
+<style>
+#bar{display:none}
+@media(max-width:979px){
+  #bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  #bar b{display:block;font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-size:26px;line-height:1.1}
+  #bar small{font-size:13px;opacity:.8}
+}
+</style>
+<div id="bar" role="region" aria-label="Ringkasan total"><div><small>Total penawaran</small><b id="bt"></b><small id="bm"></small></div><button type="button" class="pri" id="go">Margin</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const MS=[0,3,5,7,10,12,15,20,25];
+const S0=()=>({items:[
+  {n:'Notebook 14 inci Core i5',q:5,b:11100000,sub:false},
+  {n:'Upgrade RAM ke 16 GB',q:1,b:888000,sub:true},
+  {n:'Windows 11 Pro',q:1,b:2775000,sub:true},
+  {n:'Monitor 24 inci',q:5,b:1998000,sub:false},
+  {n:'Server rack 1U',q:1,b:55500000,sub:false},
+  {n:'RAM 64 GB ECC',q:1,b:9990000,sub:true},
+  {n:'SSD 1 TB',q:2,b:3330000,sub:true},
+  {n:'Instalasi dan konfigurasi',q:1,b:3000000,sub:false,p:false}
+],strip:true,sr:11,m:10,mm:'bill',ppn:true,to:'',subj:'',no:'',sample:true});
+let S,R={};
+const blank=sub=>({n:'',q:'',b:'',sub,p:!!S?.strip});
+const E0=()=>{const o={...S0(),sample:false};o.items=[{n:'',q:'',b:'',sub:false,p:o.strip}];return o};
+const num=v=>{const n=parseFloat(String(v??'').replace(/\./g,'').replace(',','.'));return isFinite(n)?n:0};
+const pnum=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const qv=it=>it.q===''||it.q==null?1:num(it.q);
+const fmt=n=>n?Math.round(n).toLocaleString('id-ID'):'';
+const rp=n=>(n<0?'−':'')+'Rp'+Math.round(Math.abs(n)).toLocaleString('id-ID');
+const pct=n=>(+n).toLocaleString('id-ID',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+function tb(n){if(n<12)return W[n];if(n<20)return tb(n-10)+' belas';if(n<100)return tb(Math.floor(n/10))+' puluh '+tb(n%10);if(n<200)return 'seratus '+tb(n-100);if(n<1e3)return tb(Math.floor(n/100))+' ratus '+tb(n%100);if(n<2e3)return 'seribu '+tb(n-1e3);if(n<1e6)return tb(Math.floor(n/1e3))+' ribu '+tb(n%1e3);if(n<1e9)return tb(Math.floor(n/1e6))+' juta '+tb(n%1e6);if(n<1e12)return tb(Math.floor(n/1e9))+' miliar '+tb(n%1e9);return tb(Math.floor(n/1e12))+' triliun '+tb(n%1e12)}
+const terbilang=n=>{n=Math.round(n);if(n<=0)return 'Nol rupiah';const s=tb(n).replace(/\s+/g,' ').trim()+' rupiah';return s[0].toUpperCase()+s.slice(1)};
+
+/* read a pasted number in any common format: 11.100.000 / 11,100,000.00 / Rp 11.100.000,00 / 11100000 */
+function parseNum(str){
+  let t=String(str).replace(/[^\d.,-]/g,'');if(!t)return '';
+  const d=t.lastIndexOf('.'),c=t.lastIndexOf(',');let dec=-1;
+  if(d>=0&&c>=0)dec=Math.max(d,c);
+  else{const k=d>=0?d:c;if(k>=0){const ch=t[k],cnt=t.split(ch).length-1,after=t.length-k-1;if(cnt===1&&after!==3)dec=k}}
+  const whole=(dec>=0?t.slice(0,dec):t).replace(/[.,]/g,''),frac=dec>=0?t.slice(dec+1).replace(/[.,]/g,''):'';
+  const n=Math.round(parseFloat(whole+(frac?'.'+frac:''))||0);return n;
+}
+/* thousand separators while typing, caret kept in place */
+function live(el){
+  const pos=el.selectionStart??el.value.length,before=el.value.slice(0,pos).replace(/\D/g,'').length;
+  const raw=el.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+  el.value=raw?Number(raw).toLocaleString('id-ID'):'';
+  let k=0,p=0;while(p<el.value.length&&k<before){if(/\d/.test(el.value[p]))k++;p++}
+  try{el.setSelectionRange(p,p)}catch(e){}
+}
+
+function render(){
+  $('list').innerHTML=S.items.map((it,i)=>`<div class="it${it.sub?' sub':''}">
+    <input class="num" id="q${i}" data-i="${i}" data-f="q" inputmode="numeric" value="${fmt(it.q)}" placeholder="1" aria-label="Qty${it.sub?' per unit induk':''}">
+    <input class="nm" id="n${i}" data-i="${i}" data-f="n" value="${esc(it.n)}" placeholder="${it.sub?'Subitem':'Nama item / deskripsi'}" aria-label="${it.sub?'Subitem':'Item'}">
+    <span class="rp"><i>Rp</i><input class="num" id="b${i}" data-i="${i}" data-f="b" inputmode="numeric" value="${fmt(it.b)}" placeholder="0" aria-label="Harga dasar"></span>
+    <button type="button" class="tg" data-p="${i}" aria-pressed="${!!it.p}" aria-label="Harga sudah termasuk PPN" title="Hitam = harga sudah termasuk PPN">${it.p?'incl':'excl'}</button>
+    <button type="button" class="ic plus" data-as="${i}" aria-label="Tambah subitem">+</button>
+    <button type="button" class="ic x" data-d="${i}" aria-label="Hapus baris">×</button>
+    ${it.sub?'':`<p class="o">${S.mm==='item'?`<label class="mi">Margin <input id="m${i}" data-i="${i}" data-f="m" inputmode="decimal" value="${esc(it.m??'')}" placeholder="${pct(S.m)}" aria-label="Margin item (%)">%</label>`:''}<span id="x${i}"></span></p>`}
+  </div>`).join('');
+  $('sample').hidden=!S.sample;
+}
+function fill(){
+  $('strip').checked=!!S.strip;$('ppn').checked=!!S.ppn;$('sr').value=pct(S.sr);$('m').value=pct(S.m);
+  for(const k of['to','subj','no'])$(k).value=S[k]||'';
+}
+function groups(){
+  const g=[];S.items.forEach((it,i)=>{if(!it.sub||!g.length)g.push({p:i,c:[]});else g[g.length-1].c.push(i)});return g;
+}
+function calc(){
+  const sr=num(S.sr)/100,m=num(S.m)/100;
+  let base=0,net=0,sub=0;const lines=[];
+  groups().forEach(G=>{
+    const P=S.items[G.p];
+    const nt=r=>r.p?num(r.b)/(1+sr):num(r.b);
+    const unit=num(P.b)+G.c.reduce((a,j)=>a+qv(S.items[j])*num(S.items[j].b),0);
+    const nu=nt(P)+G.c.reduce((a,j)=>a+qv(S.items[j])*nt(S.items[j]),0), mi=S.mm==='item'&&P.m!==''&&P.m!=null?pnum(P.m)/100:m, qu=Math.round(nu*(1+mi)), q=qv(P), line=q*qu;
+    base+=q*unit;net+=q*nu;sub+=line;lines.push({G,unit,qu,q,line});
+    const x=$('x'+G.p);
+    if(x)x.innerHTML=!unit?'':`Harga jual <b>${rp(qu)}</b>/unit · jumlah <b>${rp(line)}</b>`+(G.c.length?` · dasar + subitem ${rp(unit)}/unit`:'');
+  });
+  const ppn=S.ppn?Math.round(sub*11/12*0.12):0,total=sub+ppn,mg=sub-net;
+  R={lines,base,net,sub,ppn,total};
+  const rows=[['Total harga dasar',base]];
+  if(base-net>0.5)rows.push([`PPN ${pct(S.sr)}% dikeluarkan`,-(base-net)],['Modal bersih',net]);
+  rows.push([S.mm==='item'?`Margin per item (efektif ${net?pct(mg/net*100):0}%)`:`Margin ${pct(S.m)}%`,mg],['Subtotal harga jual',sub]);
+  if(S.ppn)rows.push(['PPN (12% × 11/12)',ppn]);
+  $('tot').innerHTML=rows.map(([a,b])=>`<div><span>${esc(a)}</span><span>${rp(b)}</span></div>`).join('')+`<div class="grand"><span>Total</span><span>${rp(total)}</span></div>`;
+  $('words').textContent=terbilang(total);
+  $('bt').textContent=rp(total);$('bm').textContent=(S.mm==='item'?`Margin per item · efektif ${net?pct(mg/net*100):0}%`:`Margin ${pct(S.m)}%`)+` · ${rp(mg)}`;
+  $('mmB').setAttribute('aria-pressed',S.mm!=='item');$('mmI').setAttribute('aria-pressed',S.mm==='item');$('mlab').textContent=S.mm==='item'?'Margin default (item yang kosong)':'Margin';
+  document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===num(S.m)));
+  try{localStorage.setItem('penawaran-v2',JSON.stringify(S))}catch(e){}
+}
+const touched=()=>{if(S.sample){S.sample=false;$('sample').hidden=true}};
+
+$('chips').innerHTML=MS.map(v=>`<button type="button" data-m="${v}">${v}%</button>`).join('');
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;S.mm=b.dataset.mm;render();calc()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.m=+b.dataset.m;$('m').value=pct(S.m);if(S.mm==='item')render();calc()});
+
+$('list').addEventListener('input',e=>{
+  const t=e.target,i=+t.dataset.i,f=t.dataset.f;if(!f)return;
+  if(f==='m'){S.items[i].m=t.value.trim();touched();calc();return}
+  if(f==='q'||f==='b'){live(t);S.items[i][f]=t.value===''?'':num(t.value)}else S.items[i][f]=t.value;
+  touched();calc();
+});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d!=null){S.items.splice(+b.dataset.d,1);if(S.items[0])S.items[0].sub=false;if(!S.items.length)S.items.push(blank(false))}
+  else if(b.dataset.p!=null){const it=S.items[+b.dataset.p];it.p=!it.p;b.setAttribute('aria-pressed',it.p);b.textContent=it.p?'incl':'excl';calc();return}
+  else if(b.dataset.as!=null){let p=+b.dataset.as;while(p>0&&S.items[p].sub)p--;let i=p+1;while(S.items[i]?.sub)i++;S.items.splice(i,0,blank(true));touched();render();calc();$('q'+i).focus();return}
+  else return;
+  touched();render();calc();
+});
+$('list').addEventListener('paste',e=>{
+  const t=e.target,f=t.dataset?.f;if(!f||f==='m')return;
+  const txt=(e.clipboardData||window.clipboardData)?.getData('text')??'';
+  const rows=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');
+  const multi=rows.length>1||/\t/.test(txt);
+  if(!multi){if(f==='n')return;e.preventDefault();const v=parseNum(txt);t.value=v===''?'':fmt(v)||'0';S.items[+t.dataset.i][f]=v;touched();calc();return}
+  e.preventDefault();let i=+t.dataset.i;const sub=S.items[i].sub;
+  rows.forEach((l,k)=>{
+    const c=l.split('\t').map(x=>x.trim());let q='',n='',b='';
+    const isN=x=>x!==''&&/^[\s\d.,Rrp-]+$/.test(x)&&/\d/.test(x);
+    if(c.length>=3){q=isN(c[0])?parseNum(c[0]):'';n=c[1];b=parseNum(c[c.length-1])}
+    else if(c.length===2){if(isN(c[0])&&!isN(c[1])){q=parseNum(c[0]);n=c[1]}else{n=c[0];b=parseNum(c[1])}}
+    else{if(f==='n')n=c[0];else if(f==='q')q=parseNum(c[0]);else b=parseNum(c[0])}
+    const row=k===0?S.items[i]:blank(sub);
+    if(k>0)S.items.splice(i+k,0,row);
+    if(c.length>1||f==='n')row.n=n||row.n;if(q!=='')row.q=q;if(b!=='')row.b=b;
+    if(c.length===1&&f!=='n'){if(f==='q')row.q=q;else row.b=b}
+  });
+  touched();render();calc();msg(`${rows.length} baris ditempel.`);
+});
+$('list').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;const t=e.target,i=+t.dataset.i,f=t.dataset.f;if(!f||f==='m')return;e.preventDefault();
+  if(f==='q')$('n'+i).focus();else if(f==='n')$('b'+i).focus();
+  else{S.items.push(blank(false));touched();render();calc();$('q'+(S.items.length-1)).focus()}
+});
+$('addItem').addEventListener('click',()=>{S.items.push(blank(false));touched();render();calc();$('q'+(S.items.length-1)).focus()});
+for(const k of['sr','m'])$(k).addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));S[k]=isFinite(v)?v:0;calc()});
+$('ppn').addEventListener('change',e=>{S.ppn=e.target.checked;calc()});
+$('strip').addEventListener('change',e=>{S.strip=e.target.checked;S.items.forEach(it=>it.p=S.strip);render();calc()});
+for(const k of['to','subj','no'])$(k).addEventListener('input',e=>{S[k]=e.target.value;calc()});
+let mt;const msg=s=>{$('msg').textContent=s;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3000)};
+$('reset').addEventListener('click',()=>{S=S0();fill();render();calc();msg('Contoh dimuat.')});
+$('clear').addEventListener('click',()=>{S=E0();fill();render();calc();$('q0').focus()});
+$('go').addEventListener('click',()=>$('chips').scrollIntoView({block:'center'}));
+$('copy').addEventListener('click',async()=>{
+  const L=['PENAWARAN HARGA'];
+  if(S.no)L.push('Nomor: '+S.no);if(S.to)L.push('Kepada: '+S.to);if(S.subj)L.push('Perihal: '+S.subj);L.push('');
+  R.lines.forEach((l,k)=>{L.push(`${k+1}. ${S.items[l.G.p].n||'Item'} — ${l.q} × ${rp(l.qu)} = ${rp(l.line)}`);l.G.c.forEach(j=>{const c=S.items[j];if(c.n)L.push(`   • ${c.n}${qv(c)>1?` (${qv(c)}×)`:''}`)})});
+  L.push('',`Subtotal: ${rp(R.sub)}`);if(S.ppn)L.push(`PPN: ${rp(R.ppn)}`);L.push(`Total: ${rp(R.total)}`,`Terbilang: ${terbilang(R.total)}`);
+  try{await navigator.clipboard.writeText(L.join('\n'));msg('Teks penawaran disalin.')}catch(e){msg('Gagal menyalin.')}
+});
+
+function load(){try{const s=JSON.parse(localStorage.getItem('penawaran-v2'));return s&&Array.isArray(s.items)?s:null}catch(e){return null}}
+const hot=window.claude?.hot;
+function start(d){const L=load();S=d&&Array.isArray(d.items)?d:(L&&!L.sample?L:E0());S.items.forEach(it=>{if(it.p==null)it.p=S.strip!==false});fill();render();calc()}
+hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
