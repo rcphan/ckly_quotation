@@ -10,7 +10,7 @@
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kalkulator penawaran harga</title>
-<meta name="claude:search" content="Kalkulator penawaran harga sederhana berbahasa Indonesia. Masukkan daftar item dengan qty dan harga dasar dalam Rupiah, tambahkan subitem, tandai per baris apakah harga sudah termasuk PPN, tempel harga atau beberapa baris dari Excel, pilih margin 0–25% per tagihan atau per item, lalu lihat harga jual, PPN dan total beserta terbilang, ekspor ke Excel dan kirim ke WhatsApp. Daftar putih bersih dengan aksen merah, mirip price list atau quotation builder.">
+<meta name="claude:search" content="Kalkulator penawaran harga sederhana berbahasa Indonesia. Masukkan daftar item dengan qty dan harga dasar dalam Rupiah, tambahkan subitem, nyalakan sakelar +PPN per baris untuk menambahkan PPN ke harga yang diketik, ubah tarif PPN di atas,, tempel harga atau beberapa baris dari Excel, pilih margin 0–25% per tagihan atau per item, lalu lihat harga jual, PPN dan total beserta terbilang, ekspor ke Excel dan kirim ke WhatsApp. Daftar putih bersih dengan aksen merah, mirip price list atau quotation builder.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ede9);--mut:light-dark(#5d5752,#b3a9a2);--line:light-dark(#dcd6d1,#3a2f2a);--card:light-dark(#fff,#1c1513);--acc:#ff4a1c;--soft:light-dark(#fff1ec,#2a1610)}
@@ -63,8 +63,15 @@ main{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 120px;display:gri
 .ic{width:44px;padding:0;font-size:22px;line-height:1}
 .ic.plus{color:var(--acc);border-color:var(--acc)}
 .ic.x{color:var(--mut);border-color:transparent;background:transparent}
-.tg{width:52px;padding:0;font-size:12px;font-weight:700;color:var(--mut);line-height:1.1}
-.tg[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tg{width:52px;padding:0;border:0;background:transparent;display:grid;place-items:center}
+.tg span{width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .15s}
+.tg span::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .15s}
+.tg[aria-checked=true] span{background:var(--acc)}.tg[aria-checked=true] span::after{transform:translateX(16px)}
+.rate{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.rate b{color:var(--acc);font-size:18px}
+.rate button{min-height:36px;padding:0 12px;font-size:14px}
+.rate input{width:4.5em;min-height:36px}
+.rate [hidden]{display:none}
 .head .c{text-align:center}
 .rp{position:relative}.rp i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:15px}
 .rp input{padding-left:34px}
@@ -72,14 +79,14 @@ main{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 120px;display:gri
 @media(max-width:600px){
   .head,.it{grid-template-columns:2.6em minmax(0,1fr) 6.4em 40px 34px 24px;gap:5px}
   .it.sub{margin-left:6px;padding-left:5px;grid-template-columns:2.3em minmax(0,1fr) 6.4em 40px 34px 24px}
-  .ic{width:34px}.ic.x{width:24px}.tg{width:40px;font-size:11px}.head .r b{display:none}
+  .ic{width:34px}.ic.x{width:24px}.tg{width:40px}.tg span{width:34px;height:22px}.tg span::after{width:16px;height:16px}.tg[aria-checked=true] span::after{transform:translateX(12px)}.head .c b{display:none}.head .r b{display:none}
   .it input{padding:0 7px}.rp i{display:none}.rp input{padding-left:7px}
 }
 </style>
 <main>
 <section aria-label="Daftar item">
-  <div class="top"><button type="button" class="pri" id="addItem">+ Item baru</button><p class="note" id="sample">Contoh isi — ganti dengan item Anda.</p></div>
-  <div class="head" aria-hidden="true"><span>Qty</span><span>Item / deskripsi</span><span class="r">Harga<b> dasar</b> (Rp)</span><span class="c">PPN</span><span></span><span></span></div>
+  <div class="top"><button type="button" class="pri" id="addItem">+ Item baru</button><p class="note" id="sample">Contoh isi — ganti dengan item Anda.</p><div class="rate"><span>PPN <b id="rv">11</b>%</span><button type="button" id="redit">Edit</button><span id="rbox" hidden><input id="sr" class="num" inputmode="decimal" aria-label="Tarif PPN (%)">%<button type="button" class="pri" id="rok">OK</button></span></div></div>
+  <div class="head" aria-hidden="true"><span>Qty</span><span>Item / deskripsi</span><span class="r">Harga (Rp)</span><span class="c">+PPN</span><span></span><span></span></div>
   <div id="list"></div>
 <style>
 .exp{margin-top:28px;padding:18px;border:2px solid var(--ink);border-radius:12px;display:grid;gap:12px}
@@ -92,7 +99,7 @@ a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;bord
   <div class="exp">
     <h2>Export dan kirim</h2>
     <label class="lbl" for="wa_no">No. WhatsApp tujuan (opsional)<input id="wa_no" inputmode="tel" placeholder="0812 3456 7890"></label>
-    <label class="chk" for="xin"><input type="checkbox" id="xin"><span>Sertakan sheet internal di Excel<small>Berisi harga dasar, PPN dan margin. Jangan dicentang bila file dikirim ke klien.</small></span></label>
+    <label class="chk" for="xin"><input type="checkbox" id="xin"><span>Sertakan sheet internal di Excel<small>Berisi harga diketik, PPN dan margin per item. Jangan dicentang bila file dikirim ke klien.</small></span></label>
     <div class="btns"><button type="button" class="pri" id="xls">Export Excel</button><a class="wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Kirim ke WhatsApp</a></div>
     <p class="hint">WhatsApp: jika perangkat mendukung, file Excel langsung dibagikan. Jika tidak, file diunduh dan WhatsApp terbuka dengan ringkasan penawaran — lampirkan file yang baru diunduh.</p>
     <p class="hint" id="xmsg" role="status"></p>
@@ -122,9 +129,7 @@ details .lbl{margin-top:8px}
 </style>
 <aside>
   <div class="box">
-    <h2>Harga jual</h2>
-    <label class="chk" for="strip"><input type="checkbox" id="strip"><span>Semua harga termasuk PPN<small>Mengatur semua baris dan baris baru. Tiap baris bisa diubah lewat tombol incl/excl. PPN dikeluarkan: harga ÷ (1 + tarif).</small></span></label>
-    <label class="lbl" for="sr">Tarif PPN di harga dasar (%)<input id="sr" class="num" inputmode="decimal"></label>
+    <h2>Margin</h2>
     <div class="lbl">Margin dihitung
       <div class="seg"><button type="button" id="mmB" data-mm="bill">Per tagihan</button><button type="button" id="mmI" data-mm="item">Per item</button></div>
     </div>
@@ -132,7 +137,6 @@ details .lbl{margin-top:8px}
       <div class="chips" id="chips"></div>
     </div>
     <label class="lbl" for="m">Margin lain (%)<input id="m" class="num" inputmode="decimal"></label>
-    <label class="chk" for="ppn"><input type="checkbox" id="ppn"><span>Tambahkan PPN ke harga jual<small>12% × DPP 11/12, efektif 11%.</small></span></label>
   </div>
   <div class="box">
     <h2>Total</h2>
@@ -173,10 +177,10 @@ const S0=()=>({items:[
   {n:'RAM 64 GB ECC',q:1,b:9990000,sub:true},
   {n:'SSD 1 TB',q:2,b:3330000,sub:true},
   {n:'Instalasi dan konfigurasi',q:1,b:3000000,sub:false,p:false}
-],strip:true,sr:11,m:10,mm:'bill',ppn:true,to:'',subj:'',no:'',sample:true});
+],strip:true,sr:11,m:0,mm:'bill',ppn:true,to:'',subj:'',no:'',sample:true});
 let S,R={};
-const blank=sub=>({n:'',q:'',b:'',sub,p:!!S?.strip});
-const E0=()=>{const o={...S0(),sample:false};o.items=[{n:'',q:'',b:'',sub:false,p:o.strip}];return o};
+const blank=sub=>{const L=S?.items?.length?S.items[S.items.length-1]:null;return {n:'',q:'',b:'',sub,p:L?!!L.p:false}};
+const E0=()=>{const o={...S0(),sample:false};o.items=[{n:'',q:'',b:'',sub:false,p:false}];return o};
 const num=v=>{const n=parseFloat(String(v??'').replace(/\./g,'').replace(',','.'));return isFinite(n)?n:0};
 const pnum=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
 const qv=it=>it.q===''||it.q==null?1:num(it.q);
@@ -211,7 +215,7 @@ function render(){
     <input class="num" id="q${i}" data-i="${i}" data-f="q" inputmode="numeric" value="${fmt(it.q)}" placeholder="1" aria-label="Qty${it.sub?' per unit induk':''}">
     <input class="nm" id="n${i}" data-i="${i}" data-f="n" value="${esc(it.n)}" placeholder="${it.sub?'Subitem':'Nama item / deskripsi'}" aria-label="${it.sub?'Subitem':'Item'}">
     <span class="rp"><i>Rp</i><input class="num" id="b${i}" data-i="${i}" data-f="b" inputmode="numeric" value="${fmt(it.b)}" placeholder="0" aria-label="Harga dasar"></span>
-    <button type="button" class="tg" data-p="${i}" aria-pressed="${!!it.p}" aria-label="Harga sudah termasuk PPN" title="Hitam = harga sudah termasuk PPN">${it.p?'incl':'excl'}</button>
+    <button type="button" class="tg" role="switch" data-p="${i}" aria-checked="${!!it.p}" aria-label="Tambah PPN" title="Nyala: harga baris ini ditambah PPN. Mati: tanpa PPN."><span></span></button>
     <button type="button" class="ic plus" data-as="${i}" aria-label="Tambah subitem">+</button>
     <button type="button" class="ic x" data-d="${i}" aria-label="Hapus baris">×</button>
     ${it.sub?'':`<p class="o">${S.mm==='item'?`<label class="mi">Margin <input id="m${i}" data-i="${i}" data-f="m" inputmode="decimal" value="${esc(it.m??'')}" placeholder="${pct(S.m)}" aria-label="Margin item (%)">%</label>`:''}<span id="x${i}"></span></p>`}
@@ -219,7 +223,7 @@ function render(){
   $('sample').hidden=!S.sample;
 }
 function fill(){
-  $('strip').checked=!!S.strip;$('ppn').checked=!!S.ppn;$('sr').value=pct(S.sr);$('m').value=pct(S.m);
+  $('rv').textContent=pct(S.sr);$('sr').value=pct(S.sr);$('m').value=pct(S.m);
   for(const k of['to','subj','no'])$(k).value=S[k]||'';$('wa_no').value=S.wa||'';$('xin').checked=!!S.xin;
 }
 function groups(){
@@ -227,25 +231,29 @@ function groups(){
 }
 function calc(){
   const sr=num(S.sr)/100,m=num(S.m)/100;
-  let base=0,net=0,sub=0;const lines=[];
+  let base=0,net=0,sub=0,ppn=0;const lines=[];
   groups().forEach(G=>{
     const P=S.items[G.p];
-    const nt=r=>r.p?num(r.b)/(1+sr):num(r.b);
-    const unit=num(P.b)+G.c.reduce((a,j)=>a+qv(S.items[j])*num(S.items[j].b),0);
-    const nu=nt(P)+G.c.reduce((a,j)=>a+qv(S.items[j])*nt(S.items[j]),0), mi=S.mm==='item'&&P.m!==''&&P.m!=null?pnum(P.m)/100:m, qu=Math.round(nu*(1+mi)), q=qv(P), line=q*qu;
-    base+=q*unit;net+=q*nu;sub+=line;lines.push({G,unit,nu,mi,qu,q,line});
+    /* typed price = known price. margin (default 0%) is added on top; a row with the switch on gets PPN added */
+    const parts=[[P,1],...G.c.map(j=>[S.items[j],qv(S.items[j])])];
+    const mi=S.mm==='item'&&P.m!==''&&P.m!=null?pnum(P.m)/100:m, q=qv(P);
+    const unit=parts.reduce((a,[r,k])=>a+k*num(r.b),0);
+    const qu=parts.reduce((a,[r,k])=>a+Math.round(k*num(r.b)*(1+mi)),0);
+    const pu=parts.reduce((a,[r,k])=>a+(r.p?Math.round(k*num(r.b)*(1+mi))*sr:0),0);
+    const line=q*qu, lp=Math.round(q*pu), nu=unit;
+    base+=q*unit;net+=q*unit;sub+=line;ppn+=lp;lines.push({G,unit,nu,mi,qu,q,line,lp});
     const x=$('x'+G.p);
-    if(x)x.innerHTML=!unit?'':`Harga jual <b>${rp(qu)}</b>/unit · jumlah <b>${rp(line)}</b>`+(G.c.length?` · dasar + subitem ${rp(unit)}/unit`:'');
+    if(x)x.innerHTML=!unit?'':(qu!==unit||q!==1?`Harga <b>${rp(qu)}</b>/unit · `:'')+`jumlah <b>${rp(line)}</b>`+(lp?` · PPN ${rp(lp)} · total <b>${rp(line+lp)}</b>`:'')+(G.c.length?` · termasuk subitem`:'');
   });
-  const ppn=S.ppn?Math.round(sub*11/12*0.12):0,total=sub+ppn,mg=sub-net;
+  const total=sub+ppn,mg=sub-base;
   R={lines,base,net,sub,ppn,total};
-  const rows=[['Total harga dasar',base]];
-  if(base-net>0.5)rows.push([`PPN ${pct(S.sr)}% dikeluarkan`,-(base-net)],['Modal bersih',net]);
-  rows.push([S.mm==='item'?`Margin per item (efektif ${net?pct(mg/net*100):0}%)`:`Margin ${pct(S.m)}%`,mg],['Subtotal harga jual',sub]);
-  if(S.ppn)rows.push(['PPN (12% × 11/12)',ppn]);
+  const rows=[];
+  if(mg)rows.push(['Total harga diketik',base],[S.mm==='item'?`Margin per item (efektif ${base?pct(mg/base*100):0}%)`:`Margin ${pct(S.m)}%`,mg]);
+  rows.push(['Subtotal',sub]);
+  if(ppn)rows.push([`PPN ${pct(S.sr)}%`,ppn]);
   $('tot').innerHTML=rows.map(([a,b])=>`<div><span>${esc(a)}</span><span>${rp(b)}</span></div>`).join('')+`<div class="grand"><span>Total</span><span>${rp(total)}</span></div>`;
   $('words').textContent=terbilang(total);
-  $('bt').textContent=rp(total);$('bm').textContent=(S.mm==='item'?`Margin per item · efektif ${net?pct(mg/net*100):0}%`:`Margin ${pct(S.m)}%`)+` · ${rp(mg)}`;
+  $('bt').textContent=rp(total);$('bm').textContent=(ppn?`PPN ${rp(ppn)}`:'Tanpa PPN')+(mg?` · margin ${rp(mg)}`:'');
   $('mmB').setAttribute('aria-pressed',S.mm!=='item');$('mmI').setAttribute('aria-pressed',S.mm==='item');$('mlab').textContent=S.mm==='item'?'Margin default (item yang kosong)':'Margin';
   document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===num(S.m)));
   try{localStorage.setItem('penawaran-v2',JSON.stringify(S))}catch(e){}
@@ -265,7 +273,7 @@ $('list').addEventListener('input',e=>{
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.d!=null){S.items.splice(+b.dataset.d,1);if(S.items[0])S.items[0].sub=false;if(!S.items.length)S.items.push(blank(false))}
-  else if(b.dataset.p!=null){const it=S.items[+b.dataset.p];it.p=!it.p;b.setAttribute('aria-pressed',it.p);b.textContent=it.p?'incl':'excl';calc();return}
+  else if(b.dataset.p!=null){const it=S.items[+b.dataset.p];it.p=!it.p;b.setAttribute('aria-checked',it.p);calc();return}
   else if(b.dataset.as!=null){let p=+b.dataset.as;while(p>0&&S.items[p].sub)p--;let i=p+1;while(S.items[i]?.sub)i++;S.items.splice(i,0,blank(true));touched();render();calc();$('q'+i).focus();return}
   else return;
   touched();render();calc();
@@ -296,9 +304,11 @@ $('list').addEventListener('keydown',e=>{
   else{S.items.push(blank(false));touched();render();calc();$('q'+(S.items.length-1)).focus()}
 });
 $('addItem').addEventListener('click',()=>{S.items.push(blank(false));touched();render();calc();$('q'+(S.items.length-1)).focus()});
-for(const k of['sr','m'])$(k).addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));S[k]=isFinite(v)?v:0;calc()});
-$('ppn').addEventListener('change',e=>{S.ppn=e.target.checked;calc()});
-$('strip').addEventListener('change',e=>{S.strip=e.target.checked;S.items.forEach(it=>it.p=S.strip);render();calc()});
+for(const k of['sr','m'])$(k).addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));S[k]=isFinite(v)?v:0;if(k==='sr')$('rv').textContent=pct(S.sr);calc()});
+const rclose=()=>{$('rbox').hidden=true;$('redit').hidden=false;$('rv').textContent=pct(S.sr);calc()};
+$('redit').addEventListener('click',()=>{$('rbox').hidden=false;$('redit').hidden=true;$('sr').value=pct(S.sr);$('sr').focus();$('sr').select()});
+$('rok').addEventListener('click',rclose);
+$('sr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rclose()}});
 for(const k of['to','subj','no'])$(k).addEventListener('input',e=>{S[k]=e.target.value;calc()});
 let mt;const msg=s=>{$('msg').textContent=s;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3000)};
 $('reset').addEventListener('click',()=>{S=S0();S.items.forEach(it=>{if(it.p==null)it.p=S.strip!==false});fill();render();calc();msg('Contoh dimuat.')});
@@ -308,7 +318,7 @@ function quoteText(){
   const L=['PENAWARAN HARGA'];
   if(S.no)L.push('Nomor: '+S.no);if(S.to)L.push('Kepada: '+S.to);if(S.subj)L.push('Perihal: '+S.subj);L.push('');
   R.lines.forEach((l,k)=>{L.push(`${k+1}. ${S.items[l.G.p].n||'Item'} — ${l.q} × ${rp(l.qu)} = ${rp(l.line)}`);l.G.c.forEach(j=>{const c=S.items[j];if(c.n)L.push(`   • ${c.n}${qv(c)>1?` (${qv(c)}×)`:''}`)})});
-  L.push('',`Subtotal: ${rp(R.sub)}`);if(S.ppn)L.push(`PPN: ${rp(R.ppn)}`);L.push(`Total: ${rp(R.total)}`,`Terbilang: ${terbilang(R.total)}`);
+  L.push('',`Subtotal: ${rp(R.sub)}`);if(R.ppn)L.push(`PPN ${pct(S.sr)}%: ${rp(R.ppn)}`);L.push(`Total: ${rp(R.total)}`,`Terbilang: ${terbilang(R.total)}`);
   return L.join('\n');
 }
 $('copy').addEventListener('click',async()=>{
@@ -325,22 +335,22 @@ function buildXlsx(){
   A.push(['Tanggal',today()]);
   if(S.no)A.push(['Nomor',S.no]);if(S.to)A.push(['Kepada',S.to]);if(S.subj)A.push(['Perihal',S.subj]);
   A.push([]);
-  const h=A.length;A.push(['No','Item / deskripsi','Qty','Satuan harga (Rp)','Jumlah (Rp)']);
-  R.lines.forEach((l,k)=>{A.push([k+1,S.items[l.G.p].n||'Item',l.q,l.qu,l.line]);l.G.c.forEach(j=>{const c=S.items[j];if(c.n)A.push(['','   • '+c.n+(qv(c)>1?` (${qv(c)}×)`:''),'','',''])})});
+  A.push(['No','Item / deskripsi','Qty','Harga satuan (Rp)','Jumlah (Rp)','PPN (Rp)','Total (Rp)']);
+  R.lines.forEach((l,k)=>{A.push([k+1,S.items[l.G.p].n||'Item',l.q,l.qu,l.line,l.lp||'',l.line+l.lp]);l.G.c.forEach(j=>{const c=S.items[j];if(c.n)A.push(['','   • '+c.n+(qv(c)>1?` (${qv(c)}×)`:''),'','','','',''])})});
   A.push([]);
-  A.push(['','','','Subtotal',R.sub]);if(S.ppn)A.push(['','','','PPN (12% × 11/12)',R.ppn]);A.push(['','','','TOTAL',R.total]);
+  A.push(['','','','','','Subtotal',R.sub]);if(R.ppn)A.push(['','','','','',`PPN ${pct(S.sr)}%`,R.ppn]);A.push(['','','','','','TOTAL',R.total]);
   A.push(['Terbilang',terbilang(R.total)]);
   const ws=X.utils.aoa_to_sheet(A);
-  ws['!cols']=[{wch:6},{wch:46},{wch:8},{wch:20},{wch:20}];
-  for(const c in ws){if(c[0]==='!')continue;const cell=ws[c];if(cell.t==='n'&&!/^A/.test(c))cell.z='#,##0'}
+  ws['!cols']=[{wch:6},{wch:44},{wch:7},{wch:18},{wch:18},{wch:16},{wch:18}];
+  for(const c in ws){if(c[0]==='!')continue;const cell=ws[c];if(cell.t==='n'&&!/^[AC]\d/.test(c))cell.z='#,##0'}
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Penawaran');
   if(S.xin){
-    const B=[['Item','Subitem','Qty','Harga dasar (Rp)','Termasuk PPN','Modal bersih/unit (Rp)','Margin %','Harga jual/unit (Rp)','Jumlah (Rp)']];
-    R.lines.forEach(l=>{const P=S.items[l.G.p];B.push([P.n,'',l.q,num(P.b),P.p?'Ya':'Tidak',Math.round(l.nu),+(l.mi*100).toFixed(2),l.qu,l.line]);
+    const B=[['Item','Subitem','Qty','Harga diketik (Rp)','+ PPN','Margin %','Harga/unit (Rp)','Jumlah (Rp)','PPN (Rp)']];
+    R.lines.forEach(l=>{const P=S.items[l.G.p];B.push([P.n,'',l.q,num(P.b),P.p?'Ya':'Tidak',+(l.mi*100).toFixed(2),l.qu,l.line,l.lp]);
       l.G.c.forEach(j=>{const c=S.items[j];B.push(['',c.n,qv(c),num(c.b),c.p?'Ya':'Tidak','','','',''])})});
-    B.push([],['Total harga dasar','','','',R.base],['Modal bersih','','','',Math.round(R.net)],['Margin','','','',Math.round(R.sub-R.net)],['Subtotal harga jual','','','',R.sub]);
-    const w2=X.utils.aoa_to_sheet(B);w2['!cols']=[{wch:34},{wch:30},{wch:6},{wch:18},{wch:12},{wch:20},{wch:9},{wch:20},{wch:20}];
-    for(const c in w2){if(c[0]==='!')continue;const cell=w2[c];if(cell.t==='n'&&!/^[CG]\d/.test(c))cell.z='#,##0'}
+    B.push([],['Total harga diketik','','','',R.base],['Margin','','','',R.sub-R.base],['Subtotal','','','',R.sub],['PPN','','','',R.ppn],['Total','','','',R.total]);
+    const w2=X.utils.aoa_to_sheet(B);w2['!cols']=[{wch:34},{wch:30},{wch:6},{wch:18},{wch:8},{wch:9},{wch:18},{wch:18},{wch:16}];
+    for(const c in w2){if(c[0]==='!')continue;const cell=w2[c];if(cell.t==='n'&&!/^[CF]\d/.test(c))cell.z='#,##0'}
     X.utils.book_append_sheet(wb,w2,'Internal');
   }
   const out=X.write(wb,{bookType:'xlsx',type:'array'});
